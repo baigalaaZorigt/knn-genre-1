@@ -1,6 +1,6 @@
-import pickle
 from pathlib import Path
 
+import joblib
 import pandas as pd
 import streamlit as st
 
@@ -13,14 +13,34 @@ st.set_page_config(
     layout="centered",
 )
 
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background: linear-gradient(135deg, #f5f7ff 0%, #eef9ff 100%);
+    }
+    [data-testid="stForm"] {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(49, 51, 63, 0.08);
+        border-radius: 18px;
+        padding: 1.2rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 2rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_resource
 def load_model():
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"Model file not found: {MODEL_PATH.name}")
 
-    with open(MODEL_PATH, "rb") as model_file:
-        return pickle.load(model_file)
+    return joblib.load(MODEL_PATH)
 
 
 try:
@@ -31,7 +51,7 @@ except FileNotFoundError as exc:
 
 
 st.title("🎵 Music Genre Prediction")
-st.caption("Model file: genre_knn.pkl (pickle format, scikit-learn KNN model)")
+st.caption("Model file: genre_knn.pkl (scikit-learn pipeline saved in pickle/joblib format)")
 
 st.markdown(
     """
@@ -92,3 +112,6 @@ if submitted:
         st.subheader("Prediction Result")
         st.success(f"Predicted Genre: {prediction}")
         st.warning("This model does not provide class probabilities.")
+
+st.markdown("---")
+st.caption("Input ranges: tempo 50–200 BPM; energy, danceability, and acousticness are all in the 0–1 range.")
